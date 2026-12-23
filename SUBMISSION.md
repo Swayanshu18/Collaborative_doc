@@ -4,7 +4,7 @@
 
 | Item | Where |
 | --- | --- |
-| Live app | _add the deployment URL here_ |
+| Live app | https://ajaia-docs-7dwb.onrender.com (allow about a minute for the free server to wake up) |
 | Walkthrough video | [VIDEO_URL.txt](VIDEO_URL.txt) |
 | Setup and run instructions | [README.md](README.md) |
 | Architecture note | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |

@@ -47,11 +47,12 @@ describe("seeing who else is in a document", () => {
     });
   });
 
-  it("is refused without access", async () => {
+  it("is refused without access, and records nothing", async () => {
     const id = await sharedDocument();
-    await expect(syncDocument("u_carol", id, { knownVersion: 1 })).rejects.toMatchObject({
-      status: 404,
-    });
+    await expect(
+      syncDocument("u_carol", id, { knownVersion: 1, cursor: { anchor: 1, head: 1 } }),
+    ).rejects.toMatchObject({ status: 404 });
+    expect((await syncDocument(ALICE, id, { knownVersion: 1 })).collaborators).toEqual([]);
   });
 
   it("doesn't stop a document from being deleted", async () => {

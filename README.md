@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor: write rich text in the browser, import Word, Markdown or text files, and share documents with view-only or edit access.
 
-**Live app:** _add the deployment URL here_
+**Live app:** https://ajaia-docs-7dwb.onrender.com (the first visit can take about a minute while the free server wakes up)
 
 ![Editing a document](docs/screenshots/3-editor.png)
 
@@ -78,6 +78,8 @@ The free plan is enough. It has no permanent disk, so documents are stored in [T
 2. Push this folder to a GitHub repository.
 3. In Render, choose **New > Blueprint** and select the repository. [render.yaml](render.yaml) contains the build settings and generates the session secret.
 4. Enter `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` when asked.
+
+Keep the server near the database, because every request makes at least one trip between them. `render.yaml` uses Singapore, for a database in Mumbai. Render can't change the region of an existing service.
 
 Tables and demo accounts are created on the first request. A free Render service sleeps after 15 minutes without visitors, so the first page can take about a minute to load.
 

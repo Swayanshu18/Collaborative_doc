@@ -23,7 +23,7 @@ const ownerOf = (row: Row): User => ({
   color: String(row.owner_color),
 });
 
-const userOf = (row: Row): User => ({
+export const userOf = (row: Row): User => ({
   id: String(row.id),
   name: String(row.name),
   email: String(row.email),
@@ -77,31 +77,39 @@ export async function listDocuments(userId: string): Promise<DocumentSummary[]> 
   }));
 }
 
-export async function getDocument(userId: string, documentId: string): Promise<DocumentDetail> {
-  const role = await requireRole(userId, documentId, "viewer");
-  const client = await db();
-  const { rows } = await client.execute({
-    sql: `SELECT d.id AS document_id, d.title, d.content, d.version, d.updated_at,
-                 o.id AS owner_id, o.name AS owner_name, o.email AS owner_email, o.color AS owner_color,
-                 u.id, u.name, u.email, u.color
-          FROM documents d
-          JOIN users o ON o.id = d.owner_id
-          JOIN users u ON u.id = d.updated_by
-          WHERE d.id = ?`,
-    args: [documentId],
-  });
-  const row = rows[0];
-  if (!row) throw notFound();
+/** Selects a document along with the user's role on it, which is null without access. */
+export const documentQuery = (userId: string, documentId: string) => ({
+  sql: `SELECT d.id AS document_id, d.title, d.content, d.version, d.updated_at,
+               CASE WHEN d.owner_id = :user THEN 'owner' ELSE s.role END AS role,
+               o.id AS owner_id, o.name AS owner_name, o.email AS owner_email, o.color AS owner_color,
+               u.id, u.name, u.email, u.color
+        FROM documents d
+        JOIN users o ON o.id = d.owner_id
+        JOIN users u ON u.id = d.updated_by
+        LEFT JOIN document_shares s ON s.document_id = d.id AND s.user_id = :user
+        WHERE d.id = :document`,
+  args: { user: userId, document: documentId },
+});
+
+/** Reads a row from `documentQuery`, or throws if the user has no access. */
+export function toDocument(row: Row | undefined): DocumentDetail {
+  if (!row?.role) throw notFound();
   return {
     id: String(row.document_id),
     title: String(row.title),
     content: JSON.parse(String(row.content)) as JSONContent,
     version: Number(row.version),
-    role,
+    role: row.role as Role,
     owner: ownerOf(row),
     updatedAt: String(row.updated_at),
     updatedBy: userOf(row),
   };
+}
+
+export async function getDocument(userId: string, documentId: string): Promise<DocumentDetail> {
+  const client = await db();
+  const { rows } = await client.execute(documentQuery(userId, documentId));
+  return toDocument(rows[0]);
 }
 
 export async function createDocument(

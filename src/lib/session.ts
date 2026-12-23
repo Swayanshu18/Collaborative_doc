@@ -40,7 +40,7 @@ export function readToken(token: string, now = Date.now()): string | null {
   return Number(expires) > now ? userId : null;
 }
 
-export async function listUsers(): Promise<User[]> {
+async function loadUsers(): Promise<User[]> {
   const client = await db();
   const { rows } = await client.execute("SELECT id, name, email, color FROM users ORDER BY name");
   return rows.map((row) => ({
@@ -49,6 +49,17 @@ export async function listUsers(): Promise<User[]> {
     email: String(row.email),
     color: String(row.color),
   }));
+}
+
+let users: Promise<User[]> | undefined;
+
+/** The demo accounts. They never change, so each server process reads them once. */
+export function listUsers(): Promise<User[]> {
+  users ??= loadUsers().catch((error) => {
+    users = undefined; // let the next request retry
+    throw error;
+  });
+  return users;
 }
 
 export async function signIn(userId: string): Promise<User> {

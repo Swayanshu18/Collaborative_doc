@@ -22,6 +22,7 @@
 | A teammate's cursor could stick in the wrong place | A browser check caught it: the cursor arrived before the text it belonged to | Cursors are placed again whenever new text arrives |
 | Two windows in one browser silently shared an account | Found in the same test. Alice's window was acting as Bob | The server refuses requests from the wrong account, and the page explains why |
 | Plain first design | It didn't feel like a familiar document editor | Redesigned around the layout people know from Google Docs |
+| Each check-in made five database queries in a row | Fine locally, but 1.4 seconds on the live site, where every query crosses the network | One batch per check-in |
 | Trash icon to leave a shared document | It suggested deleting the document for everyone | A separate icon, and wording that says what will happen |
 
 Real-time editing, comments and export were left out on purpose. AI makes extra features cheap to write, but each one still has to be reviewed, tested and explained.

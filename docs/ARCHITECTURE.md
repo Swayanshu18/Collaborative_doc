@@ -74,7 +74,7 @@ From the optional list I included **collaboration indicators** (who is here, and
 ## Known tradeoffs
 
 - **A conflict covers the whole document.** When two people change the same words, choosing a version also discards the other person's unsaved edits elsewhere.
-- **Polling costs a few small queries per second for each open editor.** This is fine for a team, but hundreds of people editing at once would justify WebSockets.
+- **Polling costs one small database batch per second for each open editor.** This is fine for a team, but hundreds of people editing at once would justify WebSockets.
 - **Each save sends the full document.** This is simple and fine up to the 3 MB limit.
 - **Tables are created on first use** instead of through migrations. The first schema change should introduce a migration tool.
 
