@@ -4,7 +4,7 @@ services:
     name: ajaia-docs
     runtime: node
     plan: free
-    region: singapore # closest to the Turso database in Mumbai. It cannot be changed later.
+    region: oregon # cannot be changed after the service is created
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /login

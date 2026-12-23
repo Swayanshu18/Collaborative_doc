@@ -79,7 +79,7 @@ The free plan is enough. It has no permanent disk, so documents are stored in [T
 3. In Render, choose **New > Blueprint** and select the repository. [render.yaml](render.yaml) contains the build settings and generates the session secret.
 4. Enter `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` when asked.
 
-Keep the server near the database, because every request makes at least one trip between them. `render.yaml` uses Singapore, for a database in Mumbai. Render can't change the region of an existing service.
+For the fastest responses, create the database in a region near the server. `render.yaml` uses Oregon, and Render can't change the region of an existing service. The live app's database is in Mumbai, so each trip between them takes about a quarter of a second.
 
 Tables and demo accounts are created on the first request. A free Render service sleeps after 15 minutes without visitors, so the first page can take about a minute to load.
 
